@@ -60,7 +60,7 @@ const seedDatabase = async (connectFirst = false): Promise<void> => {
         price: 22,
         category: 'Lips',
         images: [
-          'https://images.unsplash.com/photo-1631214500115-598fc2cb8ada?w=800&q=80',
+          'https://images.unsplash.com/photo-1619451334792-150fd785ee74?w=800&q=80',
         ],
         rating: 4.3,
         numReviews: 67,
@@ -165,7 +165,7 @@ const seedDatabase = async (connectFirst = false): Promise<void> => {
         originalPrice: 52,
         category: 'Face',
         images: [
-          'https://images.unsplash.com/photo-1557205465-f3762edcbafb?w=800&q=80',
+          'https://images.unsplash.com/photo-1599733594230-6b823276abcc?w=800&q=80',
         ],
         rating: 4.6,
         numReviews: 112,
@@ -224,7 +224,7 @@ const seedDatabase = async (connectFirst = false): Promise<void> => {
         originalPrice: 72,
         category: 'Skincare',
         images: [
-          'https://images.unsplash.com/photo-1570194065650-d99fb4ee7713?w=800&q=80',
+          'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=800&q=80',
         ],
         rating: 4.9,
         numReviews: 134,
@@ -297,7 +297,7 @@ const seedDatabase = async (connectFirst = false): Promise<void> => {
         price: 18,
         category: 'Tools',
         images: [
-          'https://images.unsplash.com/photo-1599612512441-7cfba53a1569?w=800&q=80',
+          'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=800&q=80',
         ],
         rating: 4.2,
         numReviews: 78,
@@ -314,7 +314,7 @@ const seedDatabase = async (connectFirst = false): Promise<void> => {
         originalPrice: 160,
         category: 'Sets',
         images: [
-          'https://images.unsplash.com/photo-1583241801611-f67bda67cbe4?w=800&q=80',
+          'https://images.unsplash.com/photo-1571875257727-256c39da42af?w=800&q=80',
         ],
         rating: 4.9,
         numReviews: 89,

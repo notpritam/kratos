@@ -11,7 +11,7 @@ const categories = [
   },
   {
     name: 'Eyes',
-    image: 'https://images.unsplash.com/photo-1512207576165-f39204a65b11?w=600&q=80',
+    image: 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=600&q=80',
     description: 'Mesmerizing Looks',
   },
   {
@@ -21,7 +21,7 @@ const categories = [
   },
   {
     name: 'Skincare',
-    image: 'https://images.unsplash.com/photo-1570194065650-d99fb4b38b17?w=600&q=80',
+    image: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=600&q=80',
     description: 'Glow From Within',
   },
   {
