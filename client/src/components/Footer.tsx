@@ -119,7 +119,7 @@ const Footer: React.FC = () => {
       {/* Bottom */}
       <div className="footer-bottom">
         <p className="footer-copyright">
-          &copy; 2024 VELORA. All rights reserved.
+          &copy; {new Date().getFullYear()} VELORA. All rights reserved.
         </p>
         <div className="footer-payments">
           <span>Visa</span>

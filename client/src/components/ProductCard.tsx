@@ -1,8 +1,11 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Heart, ShoppingBag } from 'lucide-react';
+import toast from 'react-hot-toast';
 import type { Product } from '../types';
 import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
+import { addToWishlist } from '../services/api';
 import ReviewStars from './ReviewStars';
 import './ProductCard.css';
 
@@ -12,6 +15,8 @@ interface ProductCardProps {
 
 const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const { addToCart } = useCart();
+  const { user } = useAuth();
+  const navigate = useNavigate();
 
   const discount = product.originalPrice
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
@@ -45,9 +50,20 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           </button>
           <button
             className="product-card-action"
-            onClick={(e) => {
+            onClick={async (e) => {
               e.preventDefault();
               e.stopPropagation();
+              if (!user) {
+                toast.error('Please login to add to wishlist');
+                navigate('/login');
+                return;
+              }
+              try {
+                await addToWishlist(product._id);
+                toast.success('Added to wishlist');
+              } catch {
+                toast.error('Failed to add to wishlist');
+              }
             }}
             aria-label="Add to wishlist"
           >

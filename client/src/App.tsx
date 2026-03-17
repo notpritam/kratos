@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Link } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -36,6 +36,13 @@ function App() {
           <Route path="/admin" element={<ProtectedRoute adminOnly><Admin /></ProtectedRoute>} />
           <Route path="/admin/products" element={<ProtectedRoute adminOnly><AdminProducts /></ProtectedRoute>} />
           <Route path="/admin/orders" element={<ProtectedRoute adminOnly><AdminOrders /></ProtectedRoute>} />
+          <Route path="*" element={
+            <div style={{ textAlign: 'center', padding: '120px 24px' }}>
+              <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '3rem', marginBottom: '12px' }}>404</h1>
+              <p style={{ color: 'var(--color-text-light)', marginBottom: '24px' }}>Page not found</p>
+              <Link to="/" className="btn btn-primary">Back to Home</Link>
+            </div>
+          } />
         </Routes>
       </main>
       <Footer />
