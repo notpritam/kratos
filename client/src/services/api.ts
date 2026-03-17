@@ -88,7 +88,7 @@ export const createOrder = async (orderData: {
 };
 
 export const getMyOrders = async (): Promise<Order[]> => {
-  const { data } = await api.get('/orders/mine');
+  const { data } = await api.get('/orders/my');
   return data;
 };
 
@@ -103,15 +103,12 @@ export const createReview = async (reviewData: {
   rating: number;
   comment: string;
 }): Promise<Review> => {
-  const { data } = await api.post(`/products/${reviewData.productId}/reviews`, {
-    rating: reviewData.rating,
-    comment: reviewData.comment,
-  });
+  const { data } = await api.post('/reviews', reviewData);
   return data;
 };
 
 export const getProductReviews = async (productId: string): Promise<Review[]> => {
-  const { data } = await api.get(`/products/${productId}/reviews`);
+  const { data } = await api.get(`/reviews/${productId}`);
   return data;
 };
 

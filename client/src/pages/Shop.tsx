@@ -24,11 +24,12 @@ const sortOptions = [
   { label: 'Top Rated', value: 'rating' },
 ];
 
+// Sort values match server's switch-case directly
 const sortMapping: Record<string, string> = {
-  newest: '-createdAt',
-  price_asc: 'price',
-  price_desc: '-price',
-  rating: '-rating',
+  newest: 'newest',
+  price_asc: 'price_asc',
+  price_desc: 'price_desc',
+  rating: 'rating',
 };
 
 const Shop: React.FC = () => {
