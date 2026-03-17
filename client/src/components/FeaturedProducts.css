@@ -1,0 +1,8 @@
+.featured-section {
+  background: var(--color-bg);
+}
+
+.featured-cta {
+  text-align: center;
+  margin-top: 48px;
+}

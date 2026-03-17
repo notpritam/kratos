@@ -1,0 +1,66 @@
+.promo-bar {
+  background: var(--color-primary);
+  color: var(--color-white);
+  padding: 10px 24px;
+  text-align: center;
+  position: relative;
+  z-index: 1001;
+  font-size: 0.75rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.promo-bar-content {
+  max-width: var(--container-width);
+  margin: 0 auto;
+}
+
+.promo-bar-text {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.promo-bar-divider {
+  margin: 0 12px;
+  opacity: 0.4;
+}
+
+.promo-bar-code {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.promo-bar-close {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(255, 255, 255, 0.5);
+  transition: var(--transition-fast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+
+.promo-bar-close:hover {
+  color: var(--color-white);
+}
+
+@media (max-width: 768px) {
+  .promo-bar {
+    font-size: 0.65rem;
+    padding: 8px 40px 8px 16px;
+    letter-spacing: 1px;
+  }
+
+  .promo-bar-divider {
+    display: none;
+  }
+
+  .promo-bar-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+}
