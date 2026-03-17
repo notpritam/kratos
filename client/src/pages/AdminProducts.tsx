@@ -1,24 +1,17 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowLeft, Plus, Pencil, Trash2, X } from 'lucide-react';
-import type { Product } from '../types';
-import { getProducts, createProduct, updateProduct, deleteProduct } from '../services/api';
+import React, { useState, useEffect } from 'react';
+import { Plus, Pencil, Trash2, X, Save } from 'lucide-react';
 import toast from 'react-hot-toast';
 import useScrollTop from '../hooks/useScrollTop';
+import {
+  getProducts,
+  createProduct,
+  updateProduct,
+  deleteProduct,
+} from '../services/api';
+import type { Product } from '../types';
 import './AdminProducts.css';
 
-interface ProductFormData {
-  name: string;
-  description: string;
-  price: string;
-  originalPrice: string;
-  category: string;
-  images: string;
-  countInStock: string;
-  featured: boolean;
-}
-
-const emptyForm: ProductFormData = {
+const emptyForm = {
   name: '',
   description: '',
   price: '',
@@ -29,34 +22,35 @@ const emptyForm: ProductFormData = {
   featured: false,
 };
 
-const CATEGORIES = ['Lips', 'Eyes', 'Face', 'Skincare', 'Tools', 'Sets'];
+const categories = ['Lips', 'Eyes', 'Face', 'Skincare', 'Tools', 'Sets'];
 
 const AdminProducts: React.FC = () => {
   useScrollTop();
+
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [formData, setFormData] = useState<ProductFormData>(emptyForm);
+  const [formData, setFormData] = useState(emptyForm);
   const [submitting, setSubmitting] = useState(false);
 
-  const fetchProducts = useCallback(async () => {
+  const fetchProducts = async () => {
     try {
-      const data = await getProducts({ limit: 200 });
+      const data = await getProducts({ limit: 100 });
       setProducts(data.products);
     } catch {
       toast.error('Failed to load products');
     } finally {
       setLoading(false);
     }
-  }, []);
+  };
 
   useEffect(() => {
     fetchProducts();
-  }, [fetchProducts]);
+  }, []);
 
-  const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     const { name, value, type } = e.target;
     if (type === 'checkbox') {
@@ -67,12 +61,6 @@ const AdminProducts: React.FC = () => {
     } else {
       setFormData((prev) => ({ ...prev, [name]: value }));
     }
-  };
-
-  const handleAdd = () => {
-    setEditingId(null);
-    setFormData(emptyForm);
-    setShowForm(true);
   };
 
   const handleEdit = (product: Product) => {
@@ -88,6 +76,7 @@ const AdminProducts: React.FC = () => {
       featured: product.featured,
     });
     setShowForm(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleCancel = () => {
@@ -108,22 +97,25 @@ const AdminProducts: React.FC = () => {
       category: formData.category,
       images: formData.images
         .split(',')
-        .map((url) => url.trim())
+        .map((s) => s.trim())
         .filter(Boolean),
-      countInStock: parseInt(formData.countInStock, 10),
+      countInStock: parseInt(formData.countInStock) || 0,
       featured: formData.featured,
     };
 
     try {
       if (editingId) {
-        await updateProduct(editingId, productData);
+        const updated = await updateProduct(editingId, productData);
+        setProducts((prev) =>
+          prev.map((p) => (p._id === editingId ? updated : p))
+        );
         toast.success('Product updated successfully');
       } else {
-        await createProduct(productData);
+        const created = await createProduct(productData);
+        setProducts((prev) => [created, ...prev]);
         toast.success('Product created successfully');
       }
       handleCancel();
-      await fetchProducts();
     } catch {
       toast.error(editingId ? 'Failed to update product' : 'Failed to create product');
     } finally {
@@ -131,13 +123,12 @@ const AdminProducts: React.FC = () => {
     }
   };
 
-  const handleDelete = async (id: string, name: string) => {
-    if (!window.confirm(`Are you sure you want to delete "${name}"?`)) return;
-
+  const handleDelete = async (id: string) => {
+    if (!window.confirm('Are you sure you want to delete this product?')) return;
     try {
       await deleteProduct(id);
+      setProducts((prev) => prev.filter((p) => p._id !== id));
       toast.success('Product deleted successfully');
-      await fetchProducts();
     } catch {
       toast.error('Failed to delete product');
     }
@@ -154,151 +145,161 @@ const AdminProducts: React.FC = () => {
   return (
     <div className="admin-products-page">
       <div className="page-header">
-        <div className="container">
-          <h1>Manage Products</h1>
-        </div>
+        <h1>Manage Products</h1>
+        <p>{products.length} products</p>
       </div>
 
-      <div className="container section">
-        <div className="admin-products-top">
-          <Link to="/admin" className="back-link">
-            <ArrowLeft size={18} />
-            Back to Dashboard
-          </Link>
-          <button className="btn btn-accent" onClick={handleAdd}>
-            <Plus size={18} />
-            Add New Product
-          </button>
-        </div>
+      <div className="container">
+        {/* Add/Edit Form */}
+        {!showForm && (
+          <div className="admin-products-toolbar">
+            <button
+              className="btn btn-accent"
+              onClick={() => setShowForm(true)}
+            >
+              <Plus size={16} />
+              Add New Product
+            </button>
+          </div>
+        )}
 
-        {/* Product Form */}
         {showForm && (
           <div className="admin-product-form-card">
-            <div className="admin-form-header">
-              <h3>{editingId ? 'Edit Product' : 'Add New Product'}</h3>
-              <button className="admin-form-close" onClick={handleCancel}>
+            <div className="admin-product-form-header">
+              <h2>{editingId ? 'Edit Product' : 'Add New Product'}</h2>
+              <button className="admin-product-form-close" onClick={handleCancel}>
                 <X size={20} />
               </button>
             </div>
             <form onSubmit={handleSubmit} className="admin-product-form">
-              <div className="admin-form-grid">
+              <div className="admin-product-form-grid">
                 <div className="form-group">
-                  <label className="form-label" htmlFor="name">Product Name</label>
+                  <label className="form-label" htmlFor="ap-name">Product Name</label>
                   <input
-                    id="name"
+                    id="ap-name"
                     name="name"
                     type="text"
                     className="form-input"
-                    value={formData.name}
-                    onChange={handleInputChange}
-                    required
                     placeholder="Enter product name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    required
                   />
                 </div>
-
                 <div className="form-group">
-                  <label className="form-label" htmlFor="category">Category</label>
+                  <label className="form-label" htmlFor="ap-category">Category</label>
                   <select
-                    id="category"
+                    id="ap-category"
                     name="category"
                     className="form-select"
                     value={formData.category}
-                    onChange={handleInputChange}
+                    onChange={handleChange}
                     required
                   >
-                    {CATEGORIES.map((cat) => (
+                    {categories.map((cat) => (
                       <option key={cat} value={cat}>{cat}</option>
                     ))}
                   </select>
                 </div>
-
+              </div>
+              <div className="form-group">
+                <label className="form-label" htmlFor="ap-desc">Description</label>
+                <textarea
+                  id="ap-desc"
+                  name="description"
+                  className="form-textarea"
+                  placeholder="Product description"
+                  value={formData.description}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+              <div className="admin-product-form-grid admin-product-form-grid-3">
                 <div className="form-group">
-                  <label className="form-label" htmlFor="price">Price ($)</label>
+                  <label className="form-label" htmlFor="ap-price">Price ($)</label>
                   <input
-                    id="price"
+                    id="ap-price"
                     name="price"
                     type="number"
                     step="0.01"
                     min="0"
                     className="form-input"
+                    placeholder="0.00"
                     value={formData.price}
-                    onChange={handleInputChange}
+                    onChange={handleChange}
                     required
-                    placeholder="29.99"
                   />
                 </div>
-
                 <div className="form-group">
-                  <label className="form-label" htmlFor="originalPrice">Original Price ($)</label>
+                  <label className="form-label" htmlFor="ap-original-price">
+                    Original Price ($)
+                  </label>
                   <input
-                    id="originalPrice"
+                    id="ap-original-price"
                     name="originalPrice"
                     type="number"
                     step="0.01"
                     min="0"
                     className="form-input"
+                    placeholder="Leave empty if no discount"
                     value={formData.originalPrice}
-                    onChange={handleInputChange}
-                    placeholder="Optional"
+                    onChange={handleChange}
                   />
                 </div>
-
                 <div className="form-group">
-                  <label className="form-label" htmlFor="countInStock">Stock</label>
+                  <label className="form-label" htmlFor="ap-stock">Stock</label>
                   <input
-                    id="countInStock"
+                    id="ap-stock"
                     name="countInStock"
                     type="number"
                     min="0"
                     className="form-input"
-                    value={formData.countInStock}
-                    onChange={handleInputChange}
-                    required
                     placeholder="0"
+                    value={formData.countInStock}
+                    onChange={handleChange}
+                    required
                   />
                 </div>
-
-                <div className="form-group admin-form-featured">
-                  <label className="form-label">Featured</label>
-                  <label className="admin-checkbox-label">
-                    <input
-                      type="checkbox"
-                      name="featured"
-                      checked={formData.featured}
-                      onChange={handleInputChange}
-                    />
-                    <span>Mark as featured product</span>
-                  </label>
-                </div>
               </div>
-
               <div className="form-group">
-                <label className="form-label" htmlFor="images">Image URLs (comma-separated)</label>
+                <label className="form-label" htmlFor="ap-images">
+                  Image URLs (comma-separated)
+                </label>
                 <input
-                  id="images"
+                  id="ap-images"
                   name="images"
                   type="text"
                   className="form-input"
-                  value={formData.images}
-                  onChange={handleInputChange}
                   placeholder="https://example.com/image1.jpg, https://example.com/image2.jpg"
+                  value={formData.images}
+                  onChange={handleChange}
                 />
               </div>
-
-              <div className="form-group">
-                <label className="form-label" htmlFor="description">Description</label>
-                <textarea
-                  id="description"
-                  name="description"
-                  className="form-textarea"
-                  value={formData.description}
-                  onChange={handleInputChange}
-                  required
-                  placeholder="Enter product description"
-                />
+              <div className="admin-product-form-checkbox">
+                <label className="admin-checkbox-label">
+                  <input
+                    type="checkbox"
+                    name="featured"
+                    checked={formData.featured}
+                    onChange={handleChange}
+                  />
+                  <span className="admin-checkbox-custom" />
+                  Featured Product
+                </label>
               </div>
-
-              <div className="admin-form-actions">
+              <div className="admin-product-form-actions">
+                <button
+                  type="submit"
+                  className="btn btn-accent"
+                  disabled={submitting}
+                >
+                  <Save size={16} />
+                  {submitting
+                    ? 'Saving...'
+                    : editingId
+                    ? 'Update Product'
+                    : 'Create Product'}
+                </button>
                 <button
                   type="button"
                   className="btn btn-outline"
@@ -306,29 +307,13 @@ const AdminProducts: React.FC = () => {
                 >
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  disabled={submitting}
-                >
-                  {submitting
-                    ? 'Saving...'
-                    : editingId
-                    ? 'Update Product'
-                    : 'Create Product'}
-                </button>
               </div>
             </form>
           </div>
         )}
 
         {/* Products Table */}
-        {products.length === 0 ? (
-          <div className="empty-state">
-            <h2>No products yet</h2>
-            <p>Add your first product to get started.</p>
-          </div>
-        ) : (
+        <div className="admin-products-table-container">
           <div className="table-container">
             <table className="table">
               <thead>
@@ -338,6 +323,7 @@ const AdminProducts: React.FC = () => {
                   <th>Category</th>
                   <th>Price</th>
                   <th>Stock</th>
+                  <th>Featured</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -359,37 +345,49 @@ const AdminProducts: React.FC = () => {
                       <span className="admin-product-name">{product.name}</span>
                     </td>
                     <td>{product.category}</td>
-                    <td className="admin-table-price">
-                      ${product.price.toFixed(2)}
+                    <td>
+                      <span className="admin-product-price">
+                        ${product.price.toFixed(2)}
+                      </span>
+                      {product.originalPrice && product.originalPrice > product.price && (
+                        <span className="admin-product-original-price">
+                          ${product.originalPrice.toFixed(2)}
+                        </span>
+                      )}
                     </td>
                     <td>
                       <span
-                        className={
-                          product.countInStock === 0
-                            ? 'admin-stock-out'
-                            : product.countInStock < 10
-                            ? 'admin-stock-low'
-                            : 'admin-stock-ok'
-                        }
+                        className={`admin-stock-badge${
+                          product.countInStock === 0 ? ' out' : product.countInStock < 10 ? ' low' : ''
+                        }`}
                       >
                         {product.countInStock}
                       </span>
                     </td>
                     <td>
-                      <div className="admin-actions">
+                      {product.featured ? (
+                        <span className="badge badge-featured">Yes</span>
+                      ) : (
+                        <span style={{ color: 'var(--color-text-lighter)', fontSize: '0.85rem' }}>
+                          No
+                        </span>
+                      )}
+                    </td>
+                    <td>
+                      <div className="admin-product-actions">
                         <button
-                          className="admin-action-btn admin-action-edit"
+                          className="admin-action-btn admin-edit-btn"
                           onClick={() => handleEdit(product)}
                           aria-label="Edit product"
                         >
-                          <Pencil size={16} />
+                          <Pencil size={15} />
                         </button>
                         <button
-                          className="admin-action-btn admin-action-delete"
-                          onClick={() => handleDelete(product._id, product.name)}
+                          className="admin-action-btn admin-delete-btn"
+                          onClick={() => handleDelete(product._id)}
                           aria-label="Delete product"
                         >
-                          <Trash2 size={16} />
+                          <Trash2 size={15} />
                         </button>
                       </div>
                     </td>
@@ -398,7 +396,7 @@ const AdminProducts: React.FC = () => {
               </tbody>
             </table>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

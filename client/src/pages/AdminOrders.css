@@ -1,191 +1,193 @@
 .admin-orders-page {
-  padding: 40px 0 80px;
+  animation: fadeIn 0.4s ease;
+  padding-bottom: 80px;
 }
 
-.admin-orders-header {
-  margin-bottom: 32px;
-}
-
-.admin-orders-header .back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--color-text-light);
-  font-size: 0.85rem;
-  margin-bottom: 12px;
-  transition: var(--transition-fast);
-}
-
-.admin-orders-header .back-link:hover {
-  color: var(--color-accent);
-}
-
-.admin-orders-header h1 {
-  font-family: var(--font-heading);
-  font-size: 2rem;
-  margin-bottom: 4px;
-}
-
-.admin-orders-header p {
-  color: var(--color-text-light);
-  font-size: 0.9rem;
-}
-
-.orders-table-wrap {
-  background: var(--color-white);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
-  overflow-x: auto;
-}
-
-.orders-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.orders-table thead {
-  background: var(--color-bg-secondary);
-}
-
-.orders-table th {
-  padding: 14px 16px;
-  text-align: left;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
+.admin-orders-badge-shipped {
+  background: #3B82F6;
+  color: white;
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 50px;
+  font-size: 0.7rem;
+  font-weight: 700;
   letter-spacing: 0.8px;
-  color: var(--color-text-light);
+  text-transform: uppercase;
 }
 
-.orders-table td {
-  padding: 14px 16px;
-  border-top: 1px solid var(--color-border);
-  font-size: 0.9rem;
+.admin-orders-list {
+  padding-top: 40px;
 }
 
-.orders-table tr.expanded {
-  background: var(--color-bg-secondary);
-}
-
-.order-id {
+.admin-orders-id {
   font-family: monospace;
   font-weight: 600;
+  font-size: 0.88rem;
   color: var(--color-primary);
 }
 
-.order-total {
+.admin-orders-total {
   font-weight: 600;
 }
 
-.status-select {
-  padding: 6px 10px;
+.admin-orders-status-select {
+  padding: 6px 28px 6px 10px;
   border: 1.5px solid var(--color-border);
   border-radius: var(--radius-sm);
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: 0.82rem;
+  font-weight: 500;
+  background: var(--color-white);
+  color: var(--color-text);
   cursor: pointer;
-  background: white;
+  font-family: var(--font-body);
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236B6B6B' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
   transition: var(--transition-fast);
 }
 
-.status-select.status-processing {
-  color: #b45309;
-  border-color: #fbbf24;
-  background: #fffbeb;
+.admin-orders-status-select:focus {
+  border-color: var(--color-accent);
+  outline: none;
 }
 
-.status-select.status-shipped {
-  color: #1d4ed8;
-  border-color: #60a5fa;
-  background: #eff6ff;
-}
-
-.status-select.status-delivered {
-  color: var(--color-success);
-  border-color: #86efac;
-  background: #f0fdf4;
-}
-
-.expand-btn {
-  background: none;
-  border: none;
-  color: var(--color-text-light);
-  padding: 4px;
+.admin-orders-expand-btn {
   display: flex;
   align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-white);
+  color: var(--color-text-light);
+  cursor: pointer;
   transition: var(--transition-fast);
 }
 
-.expand-btn:hover {
+.admin-orders-expand-btn:hover {
+  border-color: var(--color-accent);
   color: var(--color-accent);
 }
 
-.detail-row td {
-  padding: 0 !important;
-  border-top: none !important;
+.admin-orders-row.expanded td {
+  background: var(--color-bg-secondary);
 }
 
-.order-detail-expand {
-  padding: 20px 24px;
-  background: #fafafa;
+/* Detail Row */
+.admin-orders-detail-row td {
+  padding: 0 !important;
+  background: var(--color-bg) !important;
+}
+
+.admin-orders-detail-content {
+  padding: 24px;
+  border-top: 1px solid var(--color-border);
+}
+
+.admin-orders-detail-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 2fr 1fr 1fr;
   gap: 32px;
 }
 
-.detail-section h4 {
-  font-family: var(--font-heading);
-  font-size: 1rem;
-  margin-bottom: 12px;
-  color: var(--color-primary);
+.admin-orders-detail-section h4 {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--color-text-lighter);
+  margin-bottom: 14px;
 }
 
-.detail-items {
+.admin-orders-detail-section p {
+  font-size: 0.88rem;
+  color: var(--color-text-light);
+  line-height: 1.6;
+}
+
+.admin-orders-detail-items {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.detail-item {
+.admin-orders-detail-item {
   display: flex;
   align-items: center;
   gap: 12px;
-}
-
-.detail-item img {
-  width: 48px;
-  height: 48px;
-  object-fit: cover;
+  padding: 8px;
+  background: var(--color-white);
   border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
 }
 
-.detail-item .item-name {
+.admin-orders-detail-item-image {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--color-bg-secondary);
+}
+
+.admin-orders-detail-item-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-orders-detail-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-orders-detail-item-name {
   display: block;
-  font-weight: 500;
   font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--color-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.detail-item .item-qty {
-  display: block;
-  font-size: 0.8rem;
+.admin-orders-detail-item-meta {
+  font-size: 0.78rem;
+  color: var(--color-text-lighter);
+}
+
+.admin-orders-detail-item-total {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.admin-orders-detail-payment {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 0.88rem;
+}
+
+.admin-orders-detail-payment span:first-child {
   color: var(--color-text-light);
 }
 
-.detail-section p {
-  font-size: 0.9rem;
-  line-height: 1.6;
-  color: var(--color-text-light);
+.admin-orders-detail-payment-total {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--color-primary);
 }
 
-.empty-state {
-  text-align: center;
-  padding: 60px 20px;
-  color: var(--color-text-light);
-}
-
-@media (max-width: 768px) {
-  .order-detail-expand {
+/* Responsive */
+@media (max-width: 900px) {
+  .admin-orders-detail-grid {
     grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 24px;
   }
 }

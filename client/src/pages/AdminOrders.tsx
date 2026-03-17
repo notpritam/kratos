@@ -1,17 +1,32 @@
-import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowLeft, ChevronDown, ChevronUp } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import toast from 'react-hot-toast';
+import useScrollTop from '../hooks/useScrollTop';
 import { getAllOrders, updateOrderStatus } from '../services/api';
 import type { Order } from '../types';
 import './AdminOrders.css';
 
-const STATUS_OPTIONS = ['Processing', 'Shipped', 'Delivered'];
+const statusOptions = ['Processing', 'Shipped', 'Delivered'];
 
-export default function AdminOrders() {
+const getStatusClass = (status: string): string => {
+  switch (status.toLowerCase()) {
+    case 'processing':
+      return 'badge-pending';
+    case 'shipped':
+      return 'admin-orders-badge-shipped';
+    case 'delivered':
+      return 'badge-success';
+    default:
+      return 'badge-pending';
+  }
+};
+
+const AdminOrders: React.FC = () => {
+  useScrollTop();
+
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [expandedOrder, setExpandedOrder] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -27,113 +42,197 @@ export default function AdminOrders() {
     fetchOrders();
   }, []);
 
-  const handleStatusChange = async (id: string, status: string) => {
+  const handleStatusChange = async (orderId: string, newStatus: string) => {
     try {
-      const updated = await updateOrderStatus(id, status);
-      setOrders(prev => prev.map(o => (o._id === id ? { ...o, status: updated.status } : o)));
-      toast.success(`Order updated to ${status}`);
+      const updated = await updateOrderStatus(orderId, newStatus);
+      setOrders((prev) =>
+        prev.map((o) => (o._id === orderId ? updated : o))
+      );
+      toast.success(`Order status updated to ${newStatus}`);
     } catch {
-      toast.error('Failed to update status');
+      toast.error('Failed to update order status');
     }
   };
 
+  const toggleExpand = (orderId: string) => {
+    setExpandedOrder((prev) => (prev === orderId ? null : orderId));
+  };
+
   if (loading) {
-    return <div className="loader"><div className="spinner" /></div>;
+    return (
+      <div className="loader">
+        <div className="spinner" />
+      </div>
+    );
   }
 
   return (
     <div className="admin-orders-page">
-      <div className="container">
-        <div className="admin-orders-header">
-          <Link to="/admin" className="back-link"><ArrowLeft size={16} /> Back to Dashboard</Link>
-          <h1>Manage Orders</h1>
-          <p>{orders.length} total orders</p>
-        </div>
+      <div className="page-header">
+        <h1>Manage Orders</h1>
+        <p>{orders.length} orders</p>
+      </div>
 
-        <div className="orders-table-wrap">
-          <table className="orders-table">
-            <thead>
-              <tr>
-                <th>Order ID</th>
-                <th>Customer</th>
-                <th>Date</th>
-                <th>Items</th>
-                <th>Total</th>
-                <th>Status</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {orders.map(order => (
-                <tbody key={order._id}>
-                  <tr className={expandedId === order._id ? 'expanded' : ''}>
-                    <td className="order-id">#{order._id.slice(-8)}</td>
-                    <td>{(order as any).user?.name || 'Customer'}</td>
-                    <td>{new Date(order.createdAt).toLocaleDateString()}</td>
-                    <td>{order.items.length} item{order.items.length !== 1 ? 's' : ''}</td>
-                    <td className="order-total">${order.totalPrice.toFixed(2)}</td>
-                    <td>
-                      <select
-                        className={`status-select status-${order.status.toLowerCase()}`}
-                        value={order.status}
-                        onChange={e => handleStatusChange(order._id, e.target.value)}
-                      >
-                        {STATUS_OPTIONS.map(s => (
-                          <option key={s} value={s}>{s}</option>
-                        ))}
-                      </select>
-                    </td>
-                    <td>
-                      <button
-                        className="expand-btn"
-                        onClick={() => setExpandedId(expandedId === order._id ? null : order._id)}
-                      >
-                        {expandedId === order._id ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                      </button>
-                    </td>
-                  </tr>
-                  {expandedId === order._id && (
-                    <tr className="detail-row">
-                      <td colSpan={7}>
-                        <div className="order-detail-expand">
-                          <div className="detail-section">
-                            <h4>Items</h4>
-                            <div className="detail-items">
-                              {order.items.map((item, i) => (
-                                <div key={i} className="detail-item">
-                                  {item.image && <img src={item.image} alt={item.name} />}
-                                  <div>
-                                    <span className="item-name">{item.name}</span>
-                                    <span className="item-qty">Qty: {item.quantity} x ${item.price.toFixed(2)}</span>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                          <div className="detail-section">
-                            <h4>Shipping</h4>
-                            <p>
-                              {order.shippingAddress.address}<br />
-                              {order.shippingAddress.city}, {order.shippingAddress.postalCode}<br />
-                              {order.shippingAddress.country}
-                            </p>
-                          </div>
-                        </div>
+      <div className="container">
+        <div className="admin-orders-list">
+          <div className="table-container">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Date</th>
+                  <th>Items</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody>
+                {orders.map((order) => (
+                  <React.Fragment key={order._id}>
+                    <tr
+                      className={`admin-orders-row${
+                        expandedOrder === order._id ? ' expanded' : ''
+                      }`}
+                    >
+                      <td>
+                        <span className="admin-orders-id">
+                          #{order._id.slice(-8).toUpperCase()}
+                        </span>
+                      </td>
+                      <td>
+                        {new Date(order.createdAt).toLocaleDateString('en-US', {
+                          month: 'short',
+                          day: 'numeric',
+                          year: 'numeric',
+                        })}
+                      </td>
+                      <td>{order.items.length} items</td>
+                      <td className="admin-orders-total">
+                        ${order.totalPrice.toFixed(2)}
+                      </td>
+                      <td>
+                        <select
+                          className="admin-orders-status-select"
+                          value={order.status}
+                          onChange={(e) =>
+                            handleStatusChange(order._id, e.target.value)
+                          }
+                        >
+                          {statusOptions.map((status) => (
+                            <option key={status} value={status}>
+                              {status}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
+                      <td>
+                        <button
+                          className="admin-orders-expand-btn"
+                          onClick={() => toggleExpand(order._id)}
+                          aria-label={
+                            expandedOrder === order._id
+                              ? 'Collapse details'
+                              : 'Expand details'
+                          }
+                        >
+                          {expandedOrder === order._id ? (
+                            <ChevronUp size={18} />
+                          ) : (
+                            <ChevronDown size={18} />
+                          )}
+                        </button>
                       </td>
                     </tr>
-                  )}
-                </tbody>
-              ))}
-            </tbody>
-          </table>
+                    {expandedOrder === order._id && (
+                      <tr className="admin-orders-detail-row">
+                        <td colSpan={6}>
+                          <div className="admin-orders-detail-content">
+                            <div className="admin-orders-detail-grid">
+                              <div className="admin-orders-detail-section">
+                                <h4>Order Items</h4>
+                                <div className="admin-orders-detail-items">
+                                  {order.items.map((item, index) => (
+                                    <div
+                                      key={index}
+                                      className="admin-orders-detail-item"
+                                    >
+                                      <div className="admin-orders-detail-item-image">
+                                        <img
+                                          src={
+                                            item.image ||
+                                            'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=100&q=80'
+                                          }
+                                          alt={item.name}
+                                        />
+                                      </div>
+                                      <div className="admin-orders-detail-item-info">
+                                        <span className="admin-orders-detail-item-name">
+                                          {item.name}
+                                        </span>
+                                        <span className="admin-orders-detail-item-meta">
+                                          Qty: {item.quantity} x $
+                                          {item.price.toFixed(2)}
+                                        </span>
+                                      </div>
+                                      <span className="admin-orders-detail-item-total">
+                                        ${(item.price * item.quantity).toFixed(2)}
+                                      </span>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                              <div className="admin-orders-detail-section">
+                                <h4>Shipping Address</h4>
+                                <p>{order.shippingAddress.address}</p>
+                                <p>
+                                  {order.shippingAddress.city},{' '}
+                                  {order.shippingAddress.postalCode}
+                                </p>
+                                <p>{order.shippingAddress.country}</p>
+                              </div>
+                              <div className="admin-orders-detail-section">
+                                <h4>Payment</h4>
+                                <div className="admin-orders-detail-payment">
+                                  <span>Status:</span>
+                                  <span
+                                    className={`badge ${
+                                      order.isPaid
+                                        ? 'badge-success'
+                                        : 'badge-pending'
+                                    }`}
+                                  >
+                                    {order.isPaid ? 'Paid' : 'Pending'}
+                                  </span>
+                                </div>
+                                <div className="admin-orders-detail-payment">
+                                  <span>Total:</span>
+                                  <span className="admin-orders-detail-payment-total">
+                                    ${order.totalPrice.toFixed(2)}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </React.Fragment>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
           {orders.length === 0 && (
             <div className="empty-state">
-              <p>No orders yet</p>
+              <h2>No Orders</h2>
+              <p>There are no orders to manage yet.</p>
             </div>
           )}
         </div>
       </div>
     </div>
   );
-}
+};
+
+export default AdminOrders;

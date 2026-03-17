@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import useScrollTop from '../hooks/useScrollTop';
 import HeroSection from '../components/HeroSection';
 import CategorySection from '../components/CategorySection';
@@ -24,23 +25,36 @@ const Home: React.FC = () => {
             <div className="brand-story-image">
               <img
                 src="https://images.unsplash.com/photo-1487412912498-0447578fcca8?w=800&q=80"
-                alt="The VELORA Story"
+                alt="VELORA brand story"
                 loading="lazy"
               />
+              <div className="brand-story-image-accent" />
             </div>
             <div className="brand-story-content">
-              <h2 className="brand-story-title">The VELORA Story</h2>
+              <span className="brand-story-label">Our Story</span>
+              <h2 className="brand-story-title">
+                Born from a Passion for Beauty
+              </h2>
               <div className="brand-story-divider" />
               <p className="brand-story-text">
-                Born from a passion for beauty and a commitment to quality, VELORA was created
-                to empower every woman to feel confident in her own skin. Our products are
-                crafted with the finest ingredients, blending science and luxury to deliver
-                results you can see and feel. From our signature lipsticks to our bestselling
-                skincare, every product reflects our dedication to elegance, sustainability,
-                and self-expression.
+                VELORA was born from a simple yet powerful belief: that every woman deserves
+                access to truly exceptional beauty products. Founded in the heart of New York,
+                our journey began with a quest to bridge the gap between luxury and everyday beauty.
               </p>
-              <Link to="/shop" className="btn btn-outline">
-                Learn More
+              <p className="brand-story-text">
+                Each product in our collection is meticulously crafted using the finest ingredients
+                sourced from around the globe. From the velvety textures of our lipsticks to the
+                skin-nourishing formulas of our skincare line, every detail is designed to make you
+                feel extraordinary.
+              </p>
+              <p className="brand-story-text">
+                We believe beauty is not about conforming — it is about expressing the most authentic
+                version of yourself. VELORA is here to empower that expression, one luxurious product
+                at a time.
+              </p>
+              <Link to="/shop" className="btn btn-primary">
+                Discover Our Collection
+                <ArrowRight size={16} />
               </Link>
             </div>
           </div>
