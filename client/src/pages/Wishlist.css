@@ -1,0 +1,13 @@
+.wishlist-page {
+  animation: fadeIn 0.4s ease;
+  padding-bottom: 80px;
+}
+
+.wishlist-empty-icon {
+  color: var(--color-text-lighter);
+  margin-bottom: 24px;
+}
+
+.wishlist-grid {
+  padding-top: 40px;
+}

@@ -1,0 +1,202 @@
+.admin-page {
+  animation: fadeIn 0.4s ease;
+}
+
+.admin-page .page-header h1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* Stats Grid */
+.admin-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  margin-bottom: 40px;
+}
+
+.admin-stat-card {
+  background: var(--color-white);
+  border-radius: var(--radius-md);
+  padding: 28px 24px;
+  box-shadow: var(--shadow-sm);
+  border-top: 3px solid transparent;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  transition: var(--transition);
+}
+
+.admin-stat-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.admin-stat-blue {
+  border-top-color: #3B82F6;
+}
+
+.admin-stat-green {
+  border-top-color: #10B981;
+}
+
+.admin-stat-gold {
+  border-top-color: var(--color-accent);
+}
+
+.admin-stat-purple {
+  border-top-color: #8B5CF6;
+}
+
+.admin-stat-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-light);
+}
+
+.admin-stat-blue .admin-stat-icon {
+  background: #EFF6FF;
+  color: #3B82F6;
+}
+
+.admin-stat-green .admin-stat-icon {
+  background: #ECFDF5;
+  color: #10B981;
+}
+
+.admin-stat-gold .admin-stat-icon {
+  background: #FFFBEB;
+  color: var(--color-accent);
+}
+
+.admin-stat-purple .admin-stat-icon {
+  background: #F5F3FF;
+  color: #8B5CF6;
+}
+
+.admin-stat-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.admin-stat-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--color-text-light);
+}
+
+.admin-stat-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  font-family: var(--font-body);
+}
+
+/* Quick Links */
+.admin-quick-links {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 48px;
+}
+
+/* Recent Orders */
+.admin-recent-orders {
+  margin-bottom: 40px;
+}
+
+.admin-section-title {
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  margin-bottom: 20px;
+}
+
+.admin-order-link {
+  font-weight: 600;
+  color: var(--color-accent);
+  transition: var(--transition-fast);
+}
+
+.admin-order-link:hover {
+  color: var(--color-accent-dark);
+}
+
+.admin-table-price {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.admin-no-data {
+  color: var(--color-text-light);
+  font-size: 0.95rem;
+  padding: 40px 0;
+  text-align: center;
+}
+
+.order-status-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 50px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.status-processing {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.status-shipped {
+  background: #DBEAFE;
+  color: #1E40AF;
+}
+
+.status-delivered {
+  background: #D1FAE5;
+  color: #065F46;
+}
+
+@media (max-width: 1024px) {
+  .admin-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-page .section {
+    padding: 32px 0;
+  }
+
+  .admin-stats-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .admin-quick-links {
+    flex-direction: column;
+  }
+
+  .admin-quick-links .btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-stat-value {
+    font-size: 1.3rem;
+  }
+}
